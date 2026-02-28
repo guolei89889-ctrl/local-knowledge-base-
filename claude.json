@@ -1,0 +1,66 @@
+{
+  "name": "local-knowledge-base",
+  "description": "本地文档知识库系统 - 支持多格式文档解析、OCR、BGE嵌入、ChromaDB向量存储和自动文件分类整理",
+  "version": "1.1.0",
+  "author": "Claude Code",
+  "commands": {
+    "default": {
+      "description": "显示帮助信息",
+      "script": "python main.py --help"
+    },
+    "import": {
+      "description": "导入文档到知识库（向量化）",
+      "prompt": "Import document to knowledge base: {args}",
+      "template": "from main import DocumentKnowledgeBase\nkb = DocumentKnowledgeBase()\nresult = kb.import_document('{args}')\nprint(f'导入结果: {result}')"
+    },
+    "import-dir": {
+      "description": "批量导入目录到知识库",
+      "prompt": "Import directory to knowledge base: {args}",
+      "template": "from main import DocumentKnowledgeBase\nkb = DocumentKnowledgeBase()\nstats = kb.import_directory('{args}')\nprint(f'导入完成: {stats}')"
+    },
+    "search": {
+      "description": "语义搜索知识库",
+      "prompt": "Search knowledge base for: {args}",
+      "template": "from main import DocumentKnowledgeBase\nkb = DocumentKnowledgeBase()\nresults = kb.search('{args}', top_k=5)\nfor r in results:\n    print(f'[{r[\"rank\"]}] {r[\"score\"]} | {r[\"content\"][:100]}...')"
+    },
+    "stats": {
+      "description": "显示知识库统计",
+      "prompt": "Show knowledge base statistics",
+      "template": "from main import DocumentKnowledgeBase\nkb = DocumentKnowledgeBase()\nstats = kb.stats()\nfor k, v in stats.items():\n    print(f'{k}: {v}')"
+    },
+    "organize": {
+      "description": "分类整理单个文件（不导入知识库）",
+      "prompt": "Organize and categorize file: {args}",
+      "template": "from main import KnowledgeBaseOrganizer\norg = KnowledgeBaseOrganizer(organize_dir='./organized_documents')\nresult = org.process_document('{args}', copy=True, skip_kb=True)\nprint(f'整理结果: {result}')"
+    },
+    "organize-dir": {
+      "description": "批量整理目录（不导入知识库）",
+      "prompt": "Organize directory: {args}",
+      "template": "from main import KnowledgeBaseOrganizer\norg = KnowledgeBaseOrganizer(organize_dir='./organized_documents')\nresults = org.process_directory('{args}', copy=True, skip_kb=True)\nprint(f'整理了 {len([r for r in results if r[\"organized\"]])} 个文件')"
+    },
+    "organize-to": {
+      "description": "整理文件到指定输出目录",
+      "prompt": "Organize files to output directory: {args}",
+      "template": "from main import KnowledgeBaseOrganizer\nargs = '{args}'.split()\nsource = args[0] if args else '.'\noutput = args[1] if len(args) > 1 else './organized_documents'\norg = KnowledgeBaseOrganizer(organize_dir=output)\nfrom pathlib import Path\nif Path(source).is_file():\n    org.process_document(source, copy=True, skip_kb=True)\nelse:\n    org.process_directory(source, copy=True, skip_kb=True)"
+    },
+    "import-and-organize": {
+      "description": "导入知识库并分类整理",
+      "prompt": "Import to knowledge base and organize: {args}",
+      "template": "from main import KnowledgeBaseOrganizer\norg = KnowledgeBaseOrganizer(organize_dir='./organized_documents')\nresult = org.process_document('{args}', copy=True, skip_kb=False)\nprint(f'导入: {result[\"kb_imported\"]}, 整理: {result[\"category\"]}')"
+    },
+    "update-index": {
+      "description": "更新文档索引",
+      "prompt": "Update document index",
+      "script": "python main.py update-index"
+    },
+    "list": {
+      "description": "列出整理的文档",
+      "prompt": "List organized documents",
+      "template": "from pathlib import Path\norg_dir = Path('./organized_documents')\nif org_dir.exists():\n    index = org_dir / '文档索引.md'\n    if index.exists():\n        print(index.read_text(encoding='utf-8')[:3000])\n    else:\n        for d in org_dir.iterdir():\n            if d.is_dir():\n                files = list(d.glob('*'))\n                print(f'{d.name}: {len(files)} files')"
+    }
+  },
+  "hooks": {
+    "post_activate": "echo 'Local Knowledge Base skill activated. Available: import, search, organize, import-and-organize'",
+    "post_edit": "python .claude/hooks/ui_test_runner.py"
+  }
+}
