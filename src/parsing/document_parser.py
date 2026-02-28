@@ -182,7 +182,7 @@ class DocumentParser:
         if self.extract_legal_metadata and self._legal_extractor:
             try:
                 legal_meta = self._legal_extractor.extract(document.content, file_path)
-                document.metadata['legal'] = legal_meta
+                document.metadata.extra['legal'] = legal_meta
             except Exception as e:
                 print(f"[WARN] Legal metadata extraction failed: {e}")
 
